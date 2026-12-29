@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Pocket" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF1C0617</item>
+        <item name="android:colorAccent">#FFF68C50</item>
+    </style>
+</resources>

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TuneVault"
+rootProject.name = "Pocket"
 include(":app")

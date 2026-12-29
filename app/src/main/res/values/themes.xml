@@ -1,10 +1,8 @@
 <resources>
-    <color name="tv_background">#FF000000</color>
-    <color name="tv_accent">#FF1ED45E</color>
-    <style name="Theme.TuneVault" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/tv_background</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:colorAccent">@color/tv_accent</item>
+    <color name="page">#FFF68C50</color>
+    <color name="cloth">#FF501345</color>
+    <style name="Theme.Pocket" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/cloth</item>
     </style>
 </resources>
