@@ -17,6 +17,7 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::path::Path;
+use std::time::Duration;
 
 use anyhow::{bail, ensure, Context, Result};
 use hmac::Mac;
@@ -100,7 +101,13 @@ pub fn send(
         let file = File::open(folder.join(name)).with_context(|| name.clone())?;
         let sent = io::copy(&mut file.take(song.size), &mut output)
             // The phone says why it stopped listening, if it can.
-            .or_else(|e| answer(&mut input).and(Err(e.into())))?;
+            .or_else(|e| {
+                stream.set_read_timeout(Some(Duration::from_secs(1)))?;
+                match answer(&mut input) {
+                    Err(said) if !said.is::<io::Error>() => Err(said),
+                    _ => Err(anyhow::Error::from(e).context("the connection was lost")),
+                }
+            })?;
         ensure!(sent == song.size, "{name} changed while it was being sent");
     }
     let done = answer(&mut input)?;
@@ -113,7 +120,10 @@ pub fn send(
 fn line(input: &mut impl BufRead) -> Result<String> {
     let mut text = String::new();
     // Room for the names of about 100,000 songs.
-    input.take(32 << 20).read_line(&mut text)?;
+    input
+        .take(32 << 20)
+        .read_line(&mut text)
+        .context("the phone does not answer")?;
     match text.strip_suffix('\n') {
         Some(text) => Ok(text.to_string()),
         None => bail!("the phone hung up"),
@@ -149,6 +159,7 @@ mod tests {
     use std::net::TcpListener;
     use std::path::PathBuf;
     use std::thread;
+    use std::time::Instant;
 
     fn folder(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("pocket-{name}-{}", std::process::id()));
@@ -232,6 +243,38 @@ mod tests {
             phone.join().unwrap(),
             [b"first".to_vec(), b"second".to_vec()]
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// As when the phone leaves the Wi-Fi in the middle of a song.
+    #[test]
+    fn gives_up_soon_on_a_phone_that_goes_silent() {
+        let dir = folder("silent");
+        fs::write(dir.join("long.wav"), vec![0; 40 << 20]).unwrap();
+        let songs = Checksums::default()
+            .songs(&dir, &list(&dir).unwrap())
+            .unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let stream = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        stream
+            .set_write_timeout(Some(Duration::from_millis(300)))
+            .unwrap();
+        let code = Code::known("ABCDEFGHJKLMNPQR");
+        let phone = thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut input = BufReader::new(&stream);
+            let hello = line(&mut input).unwrap();
+            let ours = hello.strip_prefix("POCKET1 ").unwrap();
+            let proof = Code::known("ABCDEFGHJKLMNPQR").proof(&[b"phone", ours.as_bytes(), b"77"]);
+            let proof = hex(&proof.finalize().into_bytes());
+            writeln!(&stream, "77 {proof}\n{{\"want\": [\"long.wav\"]}}").unwrap();
+            stream.try_clone().unwrap() // Open, and never read again.
+        });
+        let start = Instant::now();
+        let error = send(&stream, &code, &dir, &songs, |_, _, _| {}).unwrap_err();
+        assert!(start.elapsed() < Duration::from_secs(5));
+        assert!(format!("{error:#}").starts_with("the connection was lost"));
+        drop(phone.join().unwrap());
         fs::remove_dir_all(dir).unwrap();
     }
 

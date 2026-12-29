@@ -137,7 +137,8 @@ class SyncServer(context: Context, private val library: Library, private val sco
 
     private fun serve(peer: Socket) {
         try {
-            peer.soTimeout = 30_000
+            // The computer never pauses for long. A new connection waits for this one to be given up.
+            peer.soTimeout = 15_000
             val done = receiver.receive(BufferedInputStream(peer.getInputStream()), peer.getOutputStream(), code) { i, n, name ->
                 _state.update { it.copy(arriving = Arriving(i, n, name), error = null) }
             } ?: return

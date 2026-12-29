@@ -25,6 +25,8 @@ const WATCH: Duration = Duration::from_secs(2);
 const RETRY: Duration = Duration::from_secs(10);
 /// A phone that went away is noticed after this long.
 const PATIENCE: Duration = Duration::from_secs(60);
+/// How long the phone may take in nothing before it counts as gone, out of the Wi-Fi's reach perhaps.
+const STALLED: Duration = Duration::from_secs(15);
 
 /// Send your ytcut songs to the Pocket app on your phone.
 ///
@@ -174,10 +176,11 @@ fn sync(
     entries: &[Entry],
     checksums: &mut Checksums,
 ) -> Result<send::Done> {
+    // First, because it can take minutes for a large folder, and the phone hangs up on silence.
+    let songs = checksums.songs(folder, entries)?;
     let stream = connect(addresses)?;
     stream.set_read_timeout(Some(PATIENCE))?;
-    stream.set_write_timeout(Some(PATIENCE))?;
-    let songs = checksums.songs(folder, entries)?;
+    stream.set_write_timeout(Some(STALLED))?;
     send::send(&stream, code, folder, &songs, |i, n, name| {
         println!("  {i} of {n}  {name}");
     })
