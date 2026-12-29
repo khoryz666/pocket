@@ -26,6 +26,7 @@
           meta = {
             description = "Sends your ytcut songs to the Pocket app on your phone";
             homepage = "https://github.com/khoryz666/pocket";
+            license = lib.licenses.mit;
             mainProgram = "pocket";
           };
         };

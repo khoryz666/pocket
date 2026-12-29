@@ -4,6 +4,7 @@ version = "1.0.0"
 edition = "2021"
 description = "Sends your ytcut songs to the Pocket app on your phone"
 repository = "https://github.com/khoryz666/pocket"
+license = "MIT"
 publish = false
 
 [dependencies]

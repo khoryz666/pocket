@@ -119,9 +119,9 @@ Signing keys: [docs/signing.md](docs/signing.md).
 
 ## Licence
 
-None yet. Pocket began as a fork of [cove-music](https://github.com/zishaan1911/cove-music), which
-has no licence. Only a few of its build files are still in use, but its code is in this history, and
-this repository cannot grant a licence for that.
+[MIT](LICENSE). The idea came from [cove-music](https://github.com/zishaan1911/cove-music) by
+[zishaan1911](https://github.com/zishaan1911), where this project began. The code was then written
+anew. Commits before `9dd4b7c` are cove-music itself, which has no licence, so MIT does not cover them.
 
 The font is Barlow, under the [SIL Open Font License](app/src/main/assets/OFL.txt). The colours come
 from Sanzo Wada's *A Dictionary of Color Combinations* (1933).
