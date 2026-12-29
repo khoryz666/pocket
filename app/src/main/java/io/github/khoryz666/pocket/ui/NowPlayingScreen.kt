@@ -248,8 +248,7 @@ private fun QueueSheet(state: PlayerState, onClose: () -> Unit) {
             if (f >= 0 && t >= 0) queue = queue.toMutableList().apply { add(t, removeAt(f)) }
         }
         if (queue.isEmpty()) return@Sheet Nothing(Icons.AutoMirrored.Rounded.QueueMusic, "Empty")
-        // Not the full height, which would put the title under the clock.
-        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.85f), list) {
+        LazyColumn(Modifier.fillMaxWidth(), list) {
             items(queue, key = { it.id }) { entry ->
                 ReorderableItem(reorder, entry.id) { held ->
                     Row(

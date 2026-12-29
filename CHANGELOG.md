@@ -1,0 +1,13 @@
+# Changelog
+
+## [1.0.0] - 2026-12-29
+
+The first Pocket.
+
+- Your ytcut songs come over the Wi-Fi by themselves, after pairing once with a code.
+- Songs, Lists, and a pocket that holds the playing song.
+- Plays on with the screen off or the app closed.
+- Queue, shuffle, repeat, search, favourites, playlists and a sleep timer.
+- Four colour schemes, by day and by night.
+
+Install the APK below on Android 8 or newer. On the computer, run `nix run github:khoryz666/pocket`.

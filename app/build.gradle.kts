@@ -20,8 +20,7 @@ android {
     }
     buildTypes {
         release {
-            // Signed with this computer's debug key, ~/.android/debug.keystore.
-            // An update installs over the app only when the key is the same.
+            // For trying it out. The Release workflow signs again with the real key, see docs/signing.md.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

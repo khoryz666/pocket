@@ -26,7 +26,7 @@ This project began as a fork of [zishaan1911/cove-music](https://github.com/zish
 
 ## Set up
 
-1. **Phone:** build the app (below) and install it. It needs Android 8 or newer.
+1. **Phone:** download the APK from [Releases](https://github.com/khoryz666/pocket/releases/latest) and open it. It needs Android 8 or newer.
 2. **Computer:** run `nix run github:khoryz666/pocket`, or `cargo install --git https://github.com/khoryz666/pocket pocket`.
 3. **Pair:** open Pocket on the phone, tap Scan code, and point it at the code in the terminal.
 
@@ -84,12 +84,10 @@ nix develop
 cd computer && cargo test
 ```
 
-Install with `adb install app-release.apk`, or copy the file to the phone and open it.
-
-The app is signed with the building computer's own key, `~/.android/debug.keystore`. Keep that file: an update built with another key does not install over the app, and removing the app removes your playlists.
+A build of your own is signed with your computer's debug key, so it does not install over a release. Removing the app first also removes your playlists. Releases are signed as in [docs/signing.md](docs/signing.md).
 
 If the phone stops the music by itself after a while, set Pocket's battery use to *Unrestricted* in Android's settings. Some makers close apps in the background.
 
 ## Licence
 
-None yet. The project this began from has no licence, so its remaining code stays its author's, and this repository cannot grant one for it. The font, Barlow, is under the [Open Font License](app/src/main/assets/OFL.txt).
+None yet. The project this began from has no licence. Only a few of its build files are still in use, but its code is in this history, and this repository cannot grant a licence for that. The font, Barlow, is under the [Open Font License](app/src/main/assets/OFL.txt).
