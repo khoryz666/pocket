@@ -1,5 +1,6 @@
 /computer/target/
 /result
+/.direnv/
 build/
 .gradle/
 .kotlin/
