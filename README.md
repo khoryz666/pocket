@@ -1,13 +1,14 @@
-<p align="center"><img src="docs/brand/mark.svg" width="88" alt=""></p>
+<p align="center"><img src="site/brand/mark.svg" width="88" alt=""></p>
 
 <h1 align="center">Pocket</h1>
 
 <p align="center">Your ytcut songs, on your phone.</p>
 
 <p align="center">
+  <a href="https://khoryz666.github.io/pocket/">Website</a>,
   <a href="https://github.com/khoryz666/pocket/releases/latest">Download</a>,
   <a href="CHANGELOG.md">Changes</a>,
-  <a href="https://github.com/khoryz666/ytcut">ytcut</a>
+  <a href="https://khoryz666.github.io/ytcut/">ytcut</a>
 </p>
 
 <p align="center">
@@ -104,6 +105,7 @@ An APK you build is signed with your own debug key, so Android does not install 
 | `app/` | The Android app: screens, player, library and the phone's side of sync. |
 | `computer/` | The `pocket` command. `src/send.rs` describes what the two sides say. |
 | `docs/` | Pictures, diagrams and the signing notes. |
+| `site/` | The website. A push to `main` publishes it. |
 
 ![Architecture: on the computer, main watches the music folder and send talks to the phone. On the phone, SyncServer and Receiver fill the Library, which the screens and the player read.](docs/diagrams/pocket-architecture.drawio.svg)
 
