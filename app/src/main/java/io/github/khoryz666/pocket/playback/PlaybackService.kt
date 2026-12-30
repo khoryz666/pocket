@@ -66,12 +66,20 @@ class PlaybackService : MediaSessionService() {
         val open = PendingIntent.getActivity(
             this, 0, packageManager.getLaunchIntentForPackage(packageName)!!, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val musicDir = File(filesDir, "music").canonicalFile
         session = MediaSession.Builder(this, ShufflingPlayer()).setSessionActivity(open).setCallback(object : MediaSession.Callback {
-            // Items lose their address on the way here; put it back.
+            // Items lose their address on the way here; put it back, restricted to the app's music folder.
             override fun onAddMediaItems(
                 session: MediaSession, controller: MediaSession.ControllerInfo, items: MutableList<MediaItem>,
             ): ListenableFuture<MutableList<MediaItem>> =
-                Futures.immediateFuture(items.mapTo(mutableListOf()) { it.buildUpon().setUri(it.requestMetadata.mediaUri).build() })
+                Futures.immediateFuture(items.mapNotNullTo(mutableListOf()) { item ->
+                    val uri = item.requestMetadata.mediaUri?.takeIf { u ->
+                        u.scheme == "file" && u.path?.let { p ->
+                            runCatching { File(p).canonicalPath.startsWith(musicDir.path + File.separator) }.getOrDefault(false)
+                        } == true
+                    } ?: return@mapNotNullTo null
+                    item.buildUpon().setUri(uri).build()
+                })
         }).build()
 
         scope.launch {
