@@ -73,7 +73,12 @@ class Receiver(private val library: Library) {
 
     private fun receiveSongs(input: InputStream, output: OutputStream, offers: List<Offer>, progress: (Int, Int, String) -> Unit): Received {
         val missing = library.missing(offers)
-        val short = missing.sumOf { it.size } + SPARE - library.freeSpace
+        var needed = SPARE
+        for (offer in missing) {
+            if (offer.size > Long.MAX_VALUE - needed) throw SyncException("The phone is full.")
+            needed += offer.size
+        }
+        val short = needed - library.freeSpace
         if (missing.isNotEmpty() && short > 0) throw SyncException("The phone is full. Free ${short / 1_000_000 + 1} MB on it.")
         output.answer(Answer(want = missing.map { it.file }))
         try {
