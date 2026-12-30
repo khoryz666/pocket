@@ -139,14 +139,17 @@ fn answer(input: &mut impl BufRead) -> Result<Answer> {
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 {
+        return None;
+    }
     let digits: Option<Vec<u8>> = text
         .chars()
         .map(|c| c.to_digit(16).map(|d| d as u8))
         .collect();
     Some(
         digits?
-            .chunks(2)
-            .map(|p| p.iter().fold(0, |n, d| n << 4 | d))
+            .chunks_exact(2)
+            .map(|p| (p[0] << 4) | p[1])
             .collect(),
     )
 }
@@ -167,6 +170,13 @@ mod tests {
         fs::write(dir.join("a.mp3"), "first").unwrap();
         fs::write(dir.join("望春风.m4a"), "second").unwrap();
         dir
+    }
+
+    #[test]
+    fn unhex_rejects_odd_length_and_invalid_hex() {
+        assert_eq!(unhex("0aff"), Some(vec![0x0a, 0xff]));
+        assert_eq!(unhex("abc"), None);
+        assert_eq!(unhex("zz"), None);
     }
 
     /// The same numbers are in the app's test, so both sides stay in step.
