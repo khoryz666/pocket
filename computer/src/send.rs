@@ -139,19 +139,16 @@ fn answer(input: &mut impl BufRead) -> Result<Answer> {
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 {
-        return None;
-    }
     let digits: Option<Vec<u8>> = text
         .chars()
         .map(|c| c.to_digit(16).map(|d| d as u8))
         .collect();
-    Some(
-        digits?
-            .chunks_exact(2)
-            .map(|p| (p[0] << 4) | p[1])
-            .collect(),
-    )
+    let digits = digits?;
+    let (pairs, rem) = digits.as_chunks::<2>();
+    if !rem.is_empty() {
+        return None;
+    }
+    Some(pairs.iter().map(|[hi, lo]| (hi << 4) | lo).collect())
 }
 
 #[cfg(test)]
