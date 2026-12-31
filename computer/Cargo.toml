@@ -1,6 +1,6 @@
 [package]
 name = "pocket"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Sends your ytcut songs to the Pocket app on your phone"
 repository = "https://github.com/khoryz666/pocket"

@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-31
+
+- Restrict queued media URIs in `PlaybackService` to the app's music folder.
+- Prevent integer overflow when checking free space for incoming songs.
+- Reject odd-length hex proofs in the desktop companion's `unhex`.
+
 ## [1.0.0] - 2026-12-29
 
 The first Pocket.
